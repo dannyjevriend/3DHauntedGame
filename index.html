@@ -75,6 +75,35 @@
     .screenImg { max-height:26vh; }
     button { padding:14px 30px; font-size:14px; }
   }
+  /* settings panel — hidden by default, revealed by 3 taps on the menu title zone */
+  #settingsPanel {
+    position: fixed; top: 12px; right: 12px; width: 300px; z-index: 60;
+    max-height: 82vh; overflow-y: auto;
+    background: rgba(8,10,8,.93); border: 1px solid #3a382f; border-radius: 6px;
+    padding: 12px 14px; color: var(--pale);
+    box-shadow: 0 10px 32px rgba(0,0,0,.65); backdrop-filter: blur(6px);
+    font-family: Georgia,'Times New Roman',serif;
+  }
+  #settingsPanel.hidden { display: none; }
+  #settingsPanel .settingsHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; position: sticky; top: -12px; background: rgba(8,10,8,.96); padding: 8px 0 6px; margin-top: -4px; }
+  #settingsPanel .settingsHead span { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #9a958a; }
+  #settingsPanel .settingsHead button { background: none; border: none; color: var(--red); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  #settingsPanel .settingsGroup { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--red); margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid #2a2820; }
+  #settingsPanel .settingsGroup:first-of-type { margin-top: 2px; padding-top: 0; border-top: none; }
+  #settingsPanel .settingsRow { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 8px; margin: 5px 0; }
+  #settingsPanel .settingsRow label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #b6b1a4; cursor: help; text-decoration: underline dotted rgba(182,177,164,.45); text-underline-offset: 3px; }
+  #settingsPanel .settingsRow input[type=range] { width: 100%; accent-color: var(--red); cursor: pointer; height: 18px; }
+  #settingsPanel .settingsRow span { font-size: 11px; text-align: right; color: #e8e4da; font-variant-numeric: tabular-nums; }
+  #settingsTooltip {
+    position: fixed; z-index: 70; display: none; pointer-events: none;
+    background: rgba(18,20,16,.97); border: 1px solid #3a382f; border-left: 3px solid var(--red);
+    border-radius: 6px; color: #e8e4da; font-family: Georgia,'Times New Roman',serif;
+    font-size: 12px; line-height: 1.45; padding: 9px 11px; box-shadow: 0 10px 28px rgba(0,0,0,.65);
+  }
+  @media (max-width: 640px) {
+    #settingsPanel { width: 230px; right: 8px; top: 8px; padding: 10px; }
+    #settingsPanel .settingsRow { grid-template-columns: 52px 1fr 32px; gap: 5px; }
+  }
 </style>
 </head>
 <body>
@@ -120,6 +149,27 @@
     <div class="stat" id="winStat"></div>
     <button id="againBtn">Run Again</button>
   </div>
+
+  <div id="settingsPanel" class="hidden">
+    <div class="settingsHead"><span>SETTINGS</span><button id="settingsClose" aria-label="Close">×</button></div>
+    <div class="settingsGroup">SOUND &amp; MOTION</div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Volume of the piano track.">Music</label><input type="range" id="sMusic" min="0" max="0.5" step="0.01" value="0.16"><span id="vMusic">0.16</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Semitones the piano is shifted — negative pushes it lower and darker.">Transpose</label><input type="range" id="sTransp" min="-12" max="12" step="1" value="-5"><span id="vTransp">-5</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Volume of footsteps and impacts.">SFX</label><input type="range" id="sSfx" min="0" max="2" step="0.05" value="1.0"><span id="vSfx">1.00</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Volume of the wind bed that sits under everything.">Wind</label><input type="range" id="sWind" min="0" max="0.5" step="0.01" value="0.1"><span id="vWind">0.10</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Extra speed (m/s) granted by a clean trunk vault.">Boost</label><input type="range" id="sBoost" min="0" max="6" step="0.5" value="4.5"><span id="vBoost">4.5</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How far the camera drops on a trunk vault.">Dip</label><input type="range" id="sDip" min="0" max="1.2" step="0.05" value="0.9"><span id="vDip">0.90</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How long the camera stays low before easing back to normal height.">Hold</label><input type="range" id="sHold" min="0" max="4" step="0.1" value="2.0"><span id="vHold">2.0</span></div>
+    <div class="settingsGroup">GAME MECHANICS</div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Overall run speed. Higher = faster and harder to react.">Pace</label><input type="range" id="sPace" min="0.5" max="2.0" step="0.1" value="1.0"><span id="vPace">1.0×</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How fast Sister Morning closes in. Higher = she is closer and more pressure.">Chase</label><input type="range" id="sChase" min="0.5" max="2.0" step="0.1" value="1.0"><span id="vChase">1.0×</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="Gap between obstacles. Higher = more room and easier to dodge and vault.">Spacing</label><input type="range" id="sSpacing" min="0.5" max="2.0" step="0.1" value="1.0"><span id="vSpacing">1.0×</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How far Sister starts behind you. Higher = more breathing room at the start.">Start gap</label><input type="range" id="sGap" min="5" max="30" step="1" value="10"><span id="vGap">10 m</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How high you vault. Higher = easier to clear trunks and fences.">Jump</label><input type="range" id="sJump" min="0.5" max="1.5" step="0.1" value="1.0"><span id="vJump">1.0×</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How high you must be to clear an obstacle. Higher = stricter and harder.">Vault</label><input type="range" id="sVault" min="0.5" max="1.5" step="0.1" value="1.0"><span id="vVault">1.0×</span></div>
+    <div class="settingsRow"><label tabindex="0" data-tip="How often Sister lunges at you. Higher = more frequent and harder.">Lunge</label><input type="range" id="sLunge" min="0.5" max="2.0" step="0.1" value="1.0"><span id="vLunge">1.0×</span></div>
+  </div>
+  <div id="settingsTooltip"></div>
 
 <script>
 // Embedded art (data URIs) — game is fully self-contained, no local file access needed
@@ -439,16 +489,26 @@ function buildObstacles() {
       const open = (Math.random()*3)|0;
       for (let l = 0; l < 3; l++) if (l !== open) addObstacle('root', l, z);
     }
-    z -= 15 + Math.random() * 13;
+    z -= (15 + Math.random() * 13) * SPACING_SCALE;
   }
 }
 
 // ---------------- Audio ----------------
 // master balance — music and effects should sit in the same perceptual range
-const MUSIC_LEVEL = 0.16;   // music bus
-const MUSIC_TRANSPOSE = -5; // semitones: pushes the whole piece into a lower, heavier register
-const SFX_LEVEL = 1.0;      // global trim for footsteps + wind
-const WIND_LEVEL = 0.1;     // wind sits far back in the mix (3x quieter than 0.3)
+let MUSIC_LEVEL = 0.16;   // music bus
+let MUSIC_TRANSPOSE = -5; // semitones: pushes the whole piece into a lower, heavier register
+let SFX_LEVEL = 1.0;      // global trim for footsteps + wind
+let WIND_LEVEL = 0.1;     // wind sits far back in the mix (3x quieter than 0.3)
+let BOOST_AMOUNT = 4.5;   // m/s added to pace on a trunk vault
+let CAM_DIP_DEPTH = 0.9;  // metres the camera dips on a trunk vault
+let CAM_DIP_HOLD = 2.0;   // seconds the camera holds at full depth
+let SPEED_SCALE = 1.0;    // scales the run pace (and the FOV/footstep cadence)
+let CHASE_SCALE = 1.0;    // scales Sister Morning's chase pace
+let SPACING_SCALE = 1.0;  // multiplies obstacle spacing (higher = more room = easier)
+let START_GAP = 10;       // starting distance from Sister Morning (metres)
+let JUMP_SCALE = 1.0;     // scales jump velocity
+let VAULT_SCALE = 1.0;    // scales the vault-clearance thresholds (higher = harder)
+let LUNGE_SCALE = 1.0;    // scales lunge frequency (higher = more lunges = harder)
 let actx = null, rustleGain = null, rustleBoost = 0;
 let windGust = null, gustT = 0, gustTo = 0.3;
 function initAudio() {
@@ -760,7 +820,7 @@ const S = { mode: 'menu', player: null, gap: 10, elapsed: 0, lungeT: 12, caughtT
 function resetRun() {
   buildObstacles();
   S.player = { z: 0, lane: 1, x: 0, y: 0, vy: 0, speed: BASE_SPEED, stunned: 0, air: false, bob: 0, stepT: 0.3, stepSide: 1, boost: 0, camDip: 0, camDipHold: 0 };
-  S.gap = 10; S.elapsed = 0; S.lungeT = 12; S.caughtT = 0; S.stumbled = 0;
+  S.gap = START_GAP; S.elapsed = 0; S.lungeT = 12 / LUNGE_SCALE; S.caughtT = 0; S.stumbled = 0;
   sister.visible = true;
   // reseed forest + mist around the start line. Sprites left over from a previous
   // run sit deep in the woods, far ahead of the player; they only recycle once
@@ -779,7 +839,7 @@ function moveLane(dir) {
 function doVault() {
   if (S.mode !== 'run') return;
   const p = S.player;
-  if (!p.air) { p.vy = JUMP_V; p.air = true; }
+  if (!p.air) { p.vy = JUMP_V * JUMP_SCALE; p.air = true; }
 }
 addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Enter') e.preventDefault();
@@ -889,7 +949,7 @@ function update(dt) {
   // Sister Morning lurches
   S.lungeT -= dt;
   let lunge = 0;
-  if (S.lungeT <= 0) { lunge = 1.6; S.lungeT = 11 + Math.random()*6; rustleBoost = 1; flash('SHE LUNGES CLOSER'); }
+  if (S.lungeT <= 0) { lunge = 1.6; S.lungeT = (11 + Math.random()*6) / LUNGE_SCALE; rustleBoost = 1; flash('SHE LUNGES CLOSER'); }
   rustleBoost = Math.max(0, rustleBoost - dt * 1.4);
 
   if (S.mode === 'run') {
@@ -897,7 +957,7 @@ function update(dt) {
     p.stunned = Math.max(0, p.stunned - dt);
     // pace builds with distance: the closer the manor, the faster she runs
     const progress = Math.min(1, Math.max(0, 1 - (DIST + p.z) / DIST));
-    const pace = BASE_SPEED + (TOP_SPEED - BASE_SPEED) * progress;
+    const pace = (BASE_SPEED + (TOP_SPEED - BASE_SPEED) * progress) * SPEED_SCALE;
     p.boost = Math.max(0, p.boost - dt * p.boost * 1.1);
     const target = pace * (p.stunned > 0 ? STUMBLE_PACE : 1) + p.boost;
     p.speed += (target - p.speed) * Math.min(1, dt * 2.2);
@@ -927,11 +987,11 @@ function update(dt) {
       if (o.hit || Math.abs(LANE_X[o.lane] - p.x) > 1.25) continue;
       if (Math.abs(o.z - p.z) < (o.type === 'wall' ? 0.75 : o.type === 'tree' ? 0.8 : 1.1)) {
         if (o.type === 'wall') {
-          if (p.y < VAULT_CLEAR) { o.hit = true; endRun('wall'); return; }
+          if (p.y < VAULT_CLEAR * VAULT_SCALE) { o.hit = true; endRun('wall'); return; }
         } else if (o.type === 'tree') {
           // a standing tree is too tall to vault — only a lane change saves you
           o.hit = true; endRun('tree'); return;
-        } else if (p.y < 1.05) {
+        } else if (p.y < 1.05 * VAULT_SCALE) {
           o.hit = true;
           p.stunned = 0.8; S.stumbled++;
           S.gap = Math.min(S.gap - 3, 29);
@@ -940,15 +1000,15 @@ function update(dt) {
           stepSound(0, 1.15);
         } else if (!o.vaulted) {
           o.vaulted = true;
-          p.boost = Math.min(p.boost + 4.5, 7);
-          p.camDipHold = 2.0;
+          p.boost = Math.min(p.boost + BOOST_AMOUNT, 7);
+          p.camDipHold = CAM_DIP_HOLD;
         }
       }
     }
 
     // Sister tracking
     // she runs the same curve, a little behind at first and closing at the end
-    const chase = pace - 1.4 + 2.6 * progress;
+    const chase = (pace - 1.4 + 2.6 * progress) * CHASE_SCALE;
     S.gap += (p.speed - chase) * dt - lunge;
     S.gap = Math.max(0, Math.min(S.gap, 30));
     if (S.gap <= 0.9) {
@@ -970,7 +1030,7 @@ function update(dt) {
   const bobY = Math.abs(Math.sin(p.bob)) * bobAmp;
   const holding = p.camDipHold > 0;
   if (holding) p.camDipHold -= dt;
-  const targetDip = holding ? 0.9 : 0;
+  const targetDip = holding ? CAM_DIP_DEPTH : 0;
   p.camDip += (targetDip - p.camDip) * Math.min(1, dt * (holding ? 12 : 4.5));
   camera.position.set(p.x * 0.92, p.y + 1.62 + bobY - p.camDip, p.z - 0.4);
   const yaw = (S.mode === 'caught') ? Math.PI * Math.min(1, S.caughtT * 1.8) : 0;
@@ -1099,6 +1159,72 @@ const splashImg = new Image();
 splashImg.onload = () => markMenuInk(splashImg);
 splashImg.src = ART.SP;
 addEventListener('resize', () => { if (splashImg.complete) markMenuInk(splashImg); });
+
+// ---- Settings panel (3 taps on the menu title zone) ----
+const settingsPanel = $('settingsPanel');
+const menuScreen = $('menuScreen');
+let panelTaps = 0, panelTapTimer = null;
+function toggleSettingsPanel() { settingsPanel.classList.toggle('hidden'); }
+$('settingsClose').addEventListener('click', () => settingsPanel.classList.add('hidden'));
+function panelTap(e) {
+  if (S.mode !== 'menu') return;
+  const rect = menuScreen.getBoundingClientRect();
+  if (e.clientY - rect.top > rect.height * 0.38) return;   // only the title zone (top ~38%)
+  panelTaps++;
+  clearTimeout(panelTapTimer);
+  panelTapTimer = setTimeout(() => { panelTaps = 0; }, 1100);
+  if (panelTaps >= 3) { panelTaps = 0; toggleSettingsPanel(); }
+}
+menuScreen.addEventListener('pointerdown', panelTap);
+function bindSlider(id, vId, set, fmt) {
+  const input = $(id), out = $(vId);
+  const apply = () => { const v = parseFloat(input.value); set(v); out.textContent = fmt(v); };
+  input.addEventListener('input', apply);
+  apply();
+}
+bindSlider('sMusic', 'vMusic', v => { MUSIC_LEVEL = v; if (actx && mBus) mBus.gain.setTargetAtTime(v, actx.currentTime, 0.12); }, v => v.toFixed(2));
+bindSlider('sTransp', 'vTransp', v => { MUSIC_TRANSPOSE = Math.round(v); }, v => String(Math.round(v)));
+bindSlider('sSfx', 'vSfx', v => { SFX_LEVEL = v; }, v => v.toFixed(2));
+bindSlider('sWind', 'vWind', v => { WIND_LEVEL = v; }, v => v.toFixed(2));
+bindSlider('sBoost', 'vBoost', v => { BOOST_AMOUNT = v; }, v => v.toFixed(1));
+bindSlider('sDip', 'vDip', v => { CAM_DIP_DEPTH = v; }, v => v.toFixed(2));
+bindSlider('sHold', 'vHold', v => { CAM_DIP_HOLD = v; }, v => v.toFixed(1));
+bindSlider('sPace', 'vPace', v => { SPEED_SCALE = v; }, v => v.toFixed(1) + '×');
+bindSlider('sChase', 'vChase', v => { CHASE_SCALE = v; }, v => v.toFixed(1) + '×');
+bindSlider('sSpacing', 'vSpacing', v => { SPACING_SCALE = v; }, v => v.toFixed(1) + '×');
+bindSlider('sGap', 'vGap', v => { START_GAP = v; }, v => Math.round(v) + ' m');
+bindSlider('sJump', 'vJump', v => { JUMP_SCALE = v; }, v => v.toFixed(1) + '×');
+bindSlider('sVault', 'vVault', v => { VAULT_SCALE = v; }, v => v.toFixed(1) + '×');
+bindSlider('sLunge', 'vLunge', v => { LUNGE_SCALE = v; }, v => v.toFixed(1) + '×');
+// tooltips on the game-mechanic labels — floating card kept outside the panel so it never clips
+const tooltip = $('settingsTooltip');
+function showTip(el) {
+  const tip = el.getAttribute('data-tip');
+  if (!tip || !tooltip) return;
+  tooltip.textContent = tip;
+  tooltip.style.display = 'block';
+  const pr = settingsPanel.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const maxW = Math.min(250, window.innerWidth - 16);
+  tooltip.style.maxWidth = maxW + 'px';
+  let left = pr.left - maxW - 10;
+  if (left < 8) left = 8;
+  tooltip.style.left = left + 'px';
+  let top = r.top + r.height / 2 - tooltip.offsetHeight / 2;
+  top = Math.max(8, Math.min(top, window.innerHeight - tooltip.offsetHeight - 8));
+  tooltip.style.top = top + 'px';
+}
+function hideTip() { if (tooltip) tooltip.style.display = 'none'; }
+document.querySelectorAll('#settingsPanel .settingsRow label').forEach(el => {
+  el.addEventListener('mouseenter', () => showTip(el));
+  el.addEventListener('focus', () => showTip(el));
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('blur', hideTip);
+  el.addEventListener('touchstart', () => showTip(el), { passive: true });
+});
+settingsPanel.addEventListener('scroll', hideTip);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#settingsPanel .settingsRow label')) hideTip(); });
+document.addEventListener('keydown', (e) => { if (e.code === 'Escape') hideTip(); });
 
 showScreen('menuScreen');
 if (splashImg.complete) markMenuInk(splashImg);
