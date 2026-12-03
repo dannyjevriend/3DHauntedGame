@@ -759,7 +759,7 @@ const S = { mode: 'menu', player: null, gap: 10, elapsed: 0, lungeT: 12, caughtT
 
 function resetRun() {
   buildObstacles();
-  S.player = { z: 0, lane: 1, x: 0, y: 0, vy: 0, speed: BASE_SPEED, stunned: 0, air: false, bob: 0, stepT: 0.3, stepSide: 1 };
+  S.player = { z: 0, lane: 1, x: 0, y: 0, vy: 0, speed: BASE_SPEED, stunned: 0, air: false, bob: 0, stepT: 0.3, stepSide: 1, boost: 0, camDip: 0, camDipHold: 0 };
   S.gap = 10; S.elapsed = 0; S.lungeT = 12; S.caughtT = 0; S.stumbled = 0;
   sister.visible = true;
   // reseed forest + mist around the start line. Sprites left over from a previous
@@ -782,7 +782,8 @@ function doVault() {
   if (!p.air) { p.vy = JUMP_V; p.air = true; }
 }
 addEventListener('keydown', e => {
-  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Enter') e.preventDefault();
+  if (e.code === 'Enter' && (S.mode === 'menu' || S.mode === 'over' || S.mode === 'win')) { startRun(); return; }
   if (e.code === 'ArrowLeft' || e.code === 'KeyA')  moveLane(-1);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') moveLane(1);
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') doVault();
@@ -870,9 +871,10 @@ function winRun() {
   showScreen('winScreen');
 }
 
-$('startBtn').onclick = () => { initAudio(); startMusic(); resetRun(); S.mode = 'run'; showScreen(null); };
-$('retryBtn').onclick = () => { initAudio(); startMusic(); resetRun(); S.mode = 'run'; showScreen(null); };
-$('againBtn').onclick = () => { initAudio(); startMusic(); resetRun(); S.mode = 'run'; showScreen(null); };
+function startRun() { initAudio(); startMusic(); resetRun(); S.mode = 'run'; showScreen(null); }
+$('startBtn').onclick = startRun;
+$('retryBtn').onclick = startRun;
+$('againBtn').onclick = startRun;
 
 // ---------------- Update ----------------
 function update(dt) {
@@ -896,7 +898,9 @@ function update(dt) {
     // pace builds with distance: the closer the manor, the faster she runs
     const progress = Math.min(1, Math.max(0, 1 - (DIST + p.z) / DIST));
     const pace = BASE_SPEED + (TOP_SPEED - BASE_SPEED) * progress;
-    p.speed += (pace * (p.stunned > 0 ? STUMBLE_PACE : 1) - p.speed) * Math.min(1, dt * 2.2);
+    p.boost = Math.max(0, p.boost - dt * p.boost * 1.1);
+    const target = pace * (p.stunned > 0 ? STUMBLE_PACE : 1) + p.boost;
+    p.speed += (target - p.speed) * Math.min(1, dt * 2.2);
     p.z -= p.speed * dt;
     p.lane = Math.max(0, Math.min(2, p.lane));
     p.x += (LANE_X[p.lane] - p.x) * Math.min(1, dt * 10);
@@ -934,6 +938,10 @@ function update(dt) {
           rustleBoost = Math.max(rustleBoost, 0.7);
           flash('STUMBLE — SHE GAINS');
           stepSound(0, 1.15);
+        } else if (!o.vaulted) {
+          o.vaulted = true;
+          p.boost = Math.min(p.boost + 4.5, 7);
+          p.camDipHold = 2.0;
         }
       }
     }
@@ -960,7 +968,11 @@ function update(dt) {
   const bobAmp = (p.air ? 0 : 0.13);
   p.bob += dt * (5 + p.speed * 0.22);
   const bobY = Math.abs(Math.sin(p.bob)) * bobAmp;
-  camera.position.set(p.x * 0.92, p.y + 1.62 + bobY, p.z - 0.4);
+  const holding = p.camDipHold > 0;
+  if (holding) p.camDipHold -= dt;
+  const targetDip = holding ? 0.9 : 0;
+  p.camDip += (targetDip - p.camDip) * Math.min(1, dt * (holding ? 12 : 4.5));
+  camera.position.set(p.x * 0.92, p.y + 1.62 + bobY - p.camDip, p.z - 0.4);
   const yaw = (S.mode === 'caught') ? Math.PI * Math.min(1, S.caughtT * 1.8) : 0;
   camera.rotation.set(0, yaw, (LANE_X[p.lane] - p.x) * 0.045);
   if (p.stunned > 0 || S.mode === 'caught') {
